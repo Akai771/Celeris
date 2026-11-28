@@ -47,10 +47,12 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       <head>
         <title>Celeris - File Transfer</title>
         <meta name="description" content="Celeris - Peer-to-peer file transfer, plus encrypted cloud uploads that delete themselves." />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Yellowtail&display=swap" rel="stylesheet" />
         <script src="https://api.nextgendevs.co.in/tracker.min.js" data-key="ngd_3vkqaq2lgzl3jwz0" async defer></script>
       </head>
       <body suppressHydrationWarning>

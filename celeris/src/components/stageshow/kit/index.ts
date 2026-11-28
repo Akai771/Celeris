@@ -1,43 +1,26 @@
-// Components import their own CSS, so no separate style import is required.
-// Which unused styles are removed depends on the host bundler.
-// kit/stageshow.css explicitly loads every kit style up front.
+// Stageshow kit (MIT, see LICENSE), trimmed to the parts Celeris's homepage
+// demos use. Each part imports its own CSS, so exporting only these keeps the
+// demo chunk free of styles for parts it never renders. Exports point at the
+// part files, not the folder barrels, for the same reason.
 
 // The stage: the canvas, the script, the cursor, measuring and playback
 export { Stage } from './stage'
-export { useLook } from './looks'
-export { useReducedMotion } from './reduced-motion'
-export { inset, box, between, contains } from './measure'
-export type { StageProps, Play, LookTokens } from './stage'
-export type { Act, Script } from './act'
-export type { Point, Rect, Target } from './measure'
-export type { CursorKind, CursorStyle } from './cursor'
-export type { Theme, Palette, Fidelity, Layout } from './looks'
-export type { KeysAt } from './keys'
-export { clock, installVirtualClock } from './clock'
-export type { ClockControl } from './clock'
+export type { Act } from './act'
+export type { Point } from './measure'
+export type { Layout } from './looks'
 
-// Frames: windows, devices and system surfaces, from real geometry
-export { Window, Bar, Text, Prompt, Caret } from './window'
-export type { WindowProps, BarProps, TextProps, PromptProps } from './window'
-export { Phone, LockScreen, Notification, WALLPAPER } from './phone'
-export type { PhoneProps, PhoneFrame, LockScreenProps, NotificationProps } from './phone'
-export { Keyboard } from './ios'
-export type { KeyboardProps } from './ios'
-export { Thread, Bubble, Stamp, Receipt } from './messages'
-export type { ThreadProps, BubbleProps } from './messages'
+// Frames
+export { Window } from './window'
+export { Phone } from './phone'
 
-// Motion: behaviors that have to hold up frame by frame (motion/, one file per part)
-export { Connector, Count, Roll, Swap, Collapse, Fly, Follow, cellOf, States, Stream, Popover, Camera, Scroll, Expand } from './motion'
-export type { ConnectorProps, CountProps, FollowProps, FlyProps, PopoverOrigin } from './motion'
-export { EASE, bezier, css as easeCss } from './ease'
-export type { EaseName, Bezier } from './ease'
+// Motion
+export { Collapse } from './motion/Collapse'
+export { Count } from './motion/Count'
+export { States } from './motion/States'
 
-// Small parts: starting points with quiet defaults; restyle them as the product does (parts/, controls/)
-export { Avatar, Check, Icon, Spinner, Toast, Tooltip, Meter, Menu, Facepile, Chip, Pin, Row, Card, Kbd, Divider } from './parts'
-export type { AvatarProps, IconName, PinProps, RowProps } from './parts'
-export { Field, Segmented, Toggle, Tabs, Badge, Button, Draft, Slot } from './controls'
-export type { FieldProps, ButtonProps, DraftProps } from './controls'
-export { Code } from './code'
-export type { CodeLine } from './code'
-export { Chart, chartPoints } from './chart'
-export type { ChartProps } from './chart'
+// Small parts
+export { Meter } from './parts/Meter'
+export { Field } from './controls/Field'
+export { Segmented } from './controls/Segmented'
+export { Badge } from './controls/Badge'
+export { Button } from './controls/Button'
