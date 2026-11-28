@@ -1,0 +1,129 @@
+/* Isometric scenes on the homepage. Three tones per box (top lit, left mid,
+   right shade) from the site's warm stone palette, the accent for data. */
+
+.iso {
+  --iso-edge: rgba(28, 25, 23, 0.1);
+  --base-top: #ffffff;
+  --base-left: #f2f0ee;
+  --base-right: #e5e2df;
+  --dark-top: #a8a29e;
+  --dark-left: #78716c;
+  --dark-right: #57534e;
+  --acc-top: #fdba74;
+  --acc-left: #fb923c;
+  --acc-right: #e5791f;
+  --floor: rgba(120, 113, 108, 0.06);
+  --floor-edge: rgba(120, 113, 108, 0.16);
+  --screen: #1c1917;
+  --ui: rgba(255, 255, 255, 0.55);
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dark .iso {
+  --iso-edge: rgba(255, 237, 213, 0.06);
+  --base-top: #34302d;
+  --base-left: #262220;
+  --base-right: #1c1917;
+  --dark-top: #45403c;
+  --dark-left: #2e2a27;
+  --dark-right: #221e1c;
+  --floor: rgba(255, 237, 213, 0.025);
+  --floor-edge: rgba(255, 237, 213, 0.08);
+  --screen: #0c0a09;
+  --ui: rgba(255, 255, 255, 0.4);
+}
+
+.iso polygon {
+  stroke: var(--iso-edge);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+}
+
+.iso-box .iso-top { fill: var(--base-top); }
+.iso-box .iso-left { fill: var(--base-left); }
+.iso-box .iso-right { fill: var(--base-right); }
+.iso-box[data-tone="dark"] .iso-top { fill: var(--dark-top); }
+.iso-box[data-tone="dark"] .iso-left { fill: var(--dark-left); }
+.iso-box[data-tone="dark"] .iso-right { fill: var(--dark-right); }
+.iso-box[data-tone="accent"] polygon { stroke: rgba(154, 52, 18, 0.25); }
+.iso-box[data-tone="accent"] .iso-top { fill: var(--acc-top); }
+.iso-box[data-tone="accent"] .iso-left { fill: var(--acc-left); }
+.iso-box[data-tone="accent"] .iso-right { fill: var(--acc-right); }
+
+.iso .iso-floor {
+  fill: var(--floor);
+  stroke: var(--floor-edge);
+  stroke-dasharray: 3 4;
+}
+
+.iso-screen { fill: var(--screen); }
+.iso-ui { fill: var(--ui); }
+.iso-ui--faint { opacity: 0.5; }
+.iso-ui-accent { fill: #fb923c; }
+
+.iso-rail {
+  stroke: #fb923c;
+  stroke-width: 1.25;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.iso-hand {
+  stroke: currentColor;
+  color: hsl(var(--muted-foreground));
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.iso-led { fill: #4ade80; }
+.iso-dot { fill: #fff; }
+
+.iso-lock { fill: #fb923c; }
+.iso-shackle {
+  fill: none;
+  stroke: #fb923c;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.iso-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3;
+}
+
+.iso-ring {
+  fill: none;
+  stroke: #fb923c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.iso-cube-lock { fill: #fff; }
+.iso-cube-shackle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+/* The flash when the timer ends and the vault empties */
+.iso-gone {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 2;
+}
+
+/* 404: the pit the packet falls into */
+.iso .lost-pit { fill: #0c0a09; stroke: rgba(251, 146, 60, 0.35); stroke-dasharray: 3 3; }
+.iso .lost-wall { fill: #1c1917; stroke: none; }
+.iso .lost-wall--b { fill: #141110; }
+html:not(.dark) .iso .lost-pit { fill: #d6d3d1; }
+html:not(.dark) .iso .lost-wall { fill: #e7e5e4; }
+html:not(.dark) .iso .lost-wall--b { fill: #dedbd8; }
+/* The far side of the break: the path goes on, but nothing arrives */
+.iso .lost-rail-end { opacity: 0.25; }

@@ -1,20 +1,15 @@
 "use client";
 
-import React, { memo, useMemo, useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useDropzone } from "react-dropzone";
 import { 
   Trash2, 
-  Rocket, 
-  Facebook, 
-  FileCode2, 
-  FileSpreadsheet, 
-  FileText, 
-  FileVideo2, 
+  Link2,
+  Send,
+  Check,
   FileIcon, 
-  FileArchive, 
-  FileAudio2, 
   Files,
-  Image,
   Copy,
   CheckCircle,
   RefreshCw,
@@ -22,19 +17,19 @@ import {
   Trash,
   Upload,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaFacebook as Facebook } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
-import { Button } from "@/components/ui/button";
+import { AmicroButton, MorphIcon, ShakeIcon } from "@/components/ui/amicro/amicro";
 import BlurFade from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { toast } from "@/hooks/use-toast";
 import { QRCodeSVG } from "qrcode.react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FaRegFilePdf } from "react-icons/fa6";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useWebRTC } from "@/hooks/useWebRTC";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { FilePreview } from "@/components/file-preview";
 
 enum ConnectionUIState {
   IDLE = "idle",
@@ -58,110 +53,6 @@ function getTotalFileSize(files: File[]): number {
   return files.reduce((total, file) => total + file.size, 0);
 }
 
-function getFileTypeIcon(file: File) {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  switch (ext) {
-    case "jpg":
-    case "jpeg":
-    case "png":
-    case "gif":
-    case "webp":
-      return <Image size={40} className="text-orange-400" />;
-    case "pdf":
-      return <FaRegFilePdf size={40} className="text-orange-400" />;
-    case "doc":
-    case "docx":
-    case "txt":
-    case "rtf":
-      return <FileText size={40} className="text-orange-400" />;
-    case "xls":
-    case "xlsx":
-    case "csv":
-      return <FileSpreadsheet size={40} className="text-orange-400" />;
-    case "py":
-    case "js":
-    case "ts":
-    case "tsx":
-    case "html":
-    case "css":
-    case "json":
-      return <FileCode2 size={40} className="text-orange-400" />;
-    case "mp4":
-    case "mov":
-    case "avi":
-    case "mkv":
-    case "webm":
-      return <FileVideo2 size={40} className="text-orange-400" />;
-    case "zip":
-    case "rar":
-    case "7z":
-    case "tar":
-    case "gz":
-      return <FileArchive size={40} className="text-orange-400" />;
-    case "mp3":
-    case "wav":
-    case "flac":
-    case "ogg":
-    case "m4a":
-      return <FileAudio2 size={40} className="text-orange-400" />;
-    default:
-      return <FileText size={40} className="text-orange-400" />;
-  }
-}
-
-const FilePreview = memo(({ file }: { file: File }) => {
-  const previewUrl = useMemo(() => {
-    if (file.type.startsWith("image/") || 
-        file.type.startsWith("video/") || 
-        file.type === "application/pdf") {
-      return URL.createObjectURL(file);
-    }
-    return null;
-  }, [file]);
-
-  // Cleanup blob URL when component unmounts or file changes
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [previewUrl]);
-
-  if (file.type.startsWith("image/") && previewUrl) {
-    return (
-      <img
-        src={previewUrl}
-        alt={file.name}
-        className="w-full h-full object-cover rounded"
-      />
-    );
-  }
-
-  if (file.type.startsWith("video/") && previewUrl) {
-    return (
-      <video
-        src={previewUrl}
-        className="w-full h-full object-cover rounded"
-        muted
-      />
-    );
-  }
-
-  if (file.type === "application/pdf" && previewUrl) {
-    return (
-      <embed
-        src={previewUrl}
-        type="application/pdf"
-        className="w-full h-full rounded"
-      />
-    );
-  }
-
-  return <div className="mt-2">{getFileTypeIcon(file)}</div>;
-});
-
-FilePreview.displayName = 'FilePreview';
 
 // Generate a random connection ID
 function generateConnectionId(length = 10) {
@@ -505,25 +396,32 @@ function TransferContent() {
 
   return (
     <>
-      <div className="min-h-screen lg:h-screen flex flex-col pt-20 pb-4 sm:pt-24 sm:pb-6 lg:pt-32 lg:pb-8 px-4 sm:px-6 lg:px-8">
-        <div className="flex-1 flex flex-col items-center justify-center max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto w-full">
-          <BlurFade delay={0} className="items-center flex flex-col mb-4">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-bold text-center tracking-tighter leading-tight">
-              Transfer Files <span className="text-primary">Effortlessly</span>
+      <div className="relative min-h-screen px-4 pt-24 pb-10 sm:px-6 sm:pt-28">
+        {/* Same soft warm light as the homepage hero */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_50%_at_50%_0%,hsl(var(--primary)/0.12),transparent_70%)]"
+        />
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center">
+          <BlurFade delay={0} className="flex flex-col items-center">
+            <h1 className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight">
+              <span className="text-muted-foreground">Send files </span>
+              <span className="text-primary">directly.</span>
             </h1>
+            <p className="mt-2 text-sm text-muted-foreground text-center">
+              Device to device, never through a server.{" "}
+              <Link href="/cloud" className="underline-offset-4 hover:text-primary hover:underline">
+                Receiver offline? Use cloud →
+              </Link>
+            </p>
           </BlurFade>
 
-          <BlurFade delay={0.5} className="items-center flex flex-col">
-            <span className="text-xs sm:text-sm lg:text-sm text-muted-foreground text-center px-4 font-light tracking-wide">
-              Upload files to generate a secure link for direct sharing.
-            </span>
-          </BlurFade>
-
-
-          <div className="w-full flex flex-col items-center justify-center flex-1 max-w-5xl">
-            {/* Connection status indicator */}
-            <div className="flex w-full items-center justify-end gap-2 mb-3 sm:mb-4">
-              <Badge className={`text-xs sm:text-sm font-medium ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500/10 border-red-600" : "bg-green-500/10 border-green-600"}`}>
+          <div className="mt-6 w-full">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                {files.length ? `${files.length} file${files.length !== 1 ? "s" : ""} · ${formatFileSize(totalSize)}` : "Your files"}
+              </span>
+              <Badge variant="outline" className={`rounded-full px-3 py-1 text-xs font-medium ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500/5 border-red-500/30" : "bg-green-500/5 border-green-500/30"}`}>
                 <div className={`w-2 h-2 rounded-full mr-2 ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500" : "bg-green-500"} animate-pulse`}/>
                 {renderConnectionStatus()}
               </Badge>
@@ -531,7 +429,7 @@ function TransferContent() {
 
             <div
               {...getRootProps()}
-              className="relative px-4 sm:px-6 lg:px-8 rounded-xl sm:rounded-2xl w-full h-[50vh] sm:h-[55vh] lg:flex-1 lg:max-h-70 bg-card border border-border hover:border-border/80 transition-all duration-500 flex items-center justify-center cursor-pointer overflow-hidden group"
+              className="relative rounded-3xl w-full h-[340px] bg-card/40 border border-dashed border-border hover:border-primary/40 hover:bg-card/70 transition-all duration-500 flex items-center justify-center cursor-pointer overflow-hidden group"
             >
               <input {...getInputProps()} />
               {!files.length ? (
@@ -547,29 +445,26 @@ function TransferContent() {
                   </p>
                 </div>
               ) : (
-                <ScrollArea className="h-[40dvh] sm:h-[45dvh] lg:h-full lg:max-h-[calc(100vh-30rem)] w-full rounded-md">
-                  <div className="flex flex-wrap gap-4 justify-start mt-5 px-2">
+                <ScrollArea className="h-full w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 sm:p-5">
                     {files.map((file) => (
                       <div
                         key={`${file.name}-${file.size}-${file.lastModified}`}
-                        className="relative flex flex-col items-center justify-center w-36 sm:w-40 h-36 sm:h-40 bg-border rounded-md p-2 hover:bg-[#3a3a3a] transition duration-200 group"
+                        className="relative flex flex-col bg-secondary/60 border border-border rounded-2xl p-2 hover:bg-secondary transition duration-200 group"
                       >
-                        <div className="w-24 sm:w-28 h-24 sm:h-28 flex items-center justify-center mt-1 rounded overflow-hidden">
+                        <div className="h-28 w-full flex items-center justify-center rounded-xl overflow-hidden bg-background/60 [&_embed]:pointer-events-none [&_embed]:!w-[calc(100%+24px)]">
                           <FilePreview file={file} />
                         </div>
-                        <p
-                          className="text-xs sm:text-sm text-gray-400 text-center mt-1 truncate w-full"
-                          title={file.name}
-                        >
-                          {file.name}
-                        </p>
-                        <div className="absolute bottom-1 left-1 bg-black bg-opacity-70 px-2 py-1 rounded text-xs text-white opacity-0 group-hover:opacity-100 transition duration-200">
-                          {formatFileSize(file.size)}
+                        <div className="mt-2 px-1 pb-1">
+                          <p className="text-xs sm:text-sm font-medium text-foreground truncate" title={file.name}>
+                            {file.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
                         </div>
-                        
+
                         {/* Show transfer progress */}
                         {transferProgress[file.name] !== undefined && (
-                          <div className="absolute bottom-1 right-1 left-1 px-2">
+                          <div className="absolute bottom-0 inset-x-2">
                             <Progress 
                               value={transferProgress[file.name]} 
                               className="h-1" 
@@ -584,20 +479,20 @@ function TransferContent() {
                         
                         {/* Transfer status icon */}
                         {transferComplete.includes(file.name) ? (
-                          <div className="absolute top-2 right-2 bg-green-600 text-white px-2 py-1 rounded-full transition duration-200 flex items-center gap-1 text-xs sm:text-sm">
-                            <CheckCircle size={16} />
+                          <div className="absolute top-3 right-3 bg-green-600 text-white px-2 py-0.5 rounded-full flex items-center gap-1 text-xs">
+                            <CheckCircle size={14} />
                             <span>Sent</span>
                           </div>
                         ) : (
                           <button
-                            className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition duration-200 flex items-center gap-1 text-xs sm:text-sm"
+                            aria-label={`Remove ${file.name}`}
+                            className="absolute top-3 right-3 bg-black/70 hover:bg-red-600 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition duration-200"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleRemoveFile(file);
                             }}
                           >
-                            <Trash2 size={16} />
-                            <span>Delete</span>
+                            <Trash2 size={14} />
                           </button>
                         )}
                       </div>
@@ -613,229 +508,198 @@ function TransferContent() {
                 colorTo="#fcbb7e"
               />
             </div>
-          </div>
-        </div>
 
-        {/* Footer - Sticky to bottom */}
-        <div className="flex flex-col items-center gap-3 sm:gap-4 mt-4 sm:mt-6 lg:mt-2 w-full max-w-5xl mx-auto">
-          {!!files.length && (
-            <div className="flex items-center gap-2 sm:gap-3 rounded-xl bg-secondary/30 border border-border px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm w-full sm:w-auto justify-center backdrop-blur-sm">
-              <div className="text-muted-foreground">
-                {files.length === 1 ? (
-                  <FileIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                ) : (
-                  <Files className="h-4 w-4 sm:h-5 sm:w-5" />
-                )}
-              </div>
-              <div className="text-foreground font-medium">
-                <span>
-                  {files.length} file{files.length !== 1 ? "s" : ""}
-                </span>
-                {files.length > 0 && (
-                  <>
-                    <span className="mx-2 text-muted-foreground">•</span>
-                    <span className="text-primary">{formatFileSize(totalSize)}</span>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            <Button
-              className="font-bold bg-primary hover:bg-primary/80 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto flex items-center justify-center h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+            <div className="mt-4 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-3">
+            <AmicroButton
+              className="font-semibold rounded-full bg-primary hover:bg-primary/90 transition-colors w-full sm:w-auto flex items-center justify-center h-12 px-7 text-base"
               onClick={toggleModal}
               disabled={uiState === ConnectionUIState.CREATING || uiState === ConnectionUIState.CONNECTING}
             >
-              <Rocket className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />Transfer
-            </Button>
+              <MorphIcon icon={Link2} hoverIcon={Send} /> Transfer
+            </AmicroButton>
             {!!files.length && (
-              <Button
+              <AmicroButton
                 variant="outline"
-                className="font-bold border-border hover:bg-secondary/50 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+                className="rounded-full bg-background/60 border-border hover:bg-secondary/50 transition-colors w-full sm:w-auto h-12 px-7 text-base"
                 onClick={handleRemoveAllFiles}
               >
-                <Trash className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />Remove All
-              </Button>
+                <ShakeIcon icon={Trash} /> Remove All
+              </AmicroButton>
             )}
+          </div>
           </div>
         </div>
       </div>
-      
+
       {/* Transfer Connection Dialog */}
       <Dialog open={isModalOpen} onOpenChange={toggleModal}>
-        <DialogContent className="sm:max-w-xl w-[95vw] bg-background text-foreground border-none p-3 sm:p-6 max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <div className="flex items-center justify-between">
-              <DialogTitle className="text-foreground">
-                <span className="text-lg font-bold">
-                  Your link is <span className="text-primary">ready</span>
-                </span>
-              </DialogTitle>
-              {/* Connection Status Badge */}
-              <div className="flex items-center gap-2 px-4">
-                <Badge 
-                  variant="outline" 
-                  className={`text-xs font-medium px-2 py-1 ${
-                    uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE 
-                      ? "bg-red-500/10 border-red-500/50 text-red-500" 
+        <DialogContent className="sm:max-w-2xl w-[95vw] bg-background text-foreground border border-border rounded-3xl p-5 sm:p-7 gap-0 max-h-[90vh] overflow-y-auto">
+          <DialogHeader className="space-y-1 pr-8 text-left">
+            <DialogTitle className="text-xl font-semibold tracking-tight">
+              Your link is <span className="text-primary">ready</span>
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              Share it with the receiver. Files start moving once they open it.
+            </DialogDescription>
+          </DialogHeader>
+
+          {error && (
+            <div className="mt-4 bg-red-500/5 border border-red-500/30 rounded-xl p-3 text-sm text-red-400 flex items-start">
+              <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="mt-5 grid gap-5 sm:grid-cols-[176px_1fr]">
+            {/* QR + share */}
+            <div className="flex flex-col items-center gap-3">
+              <QRCodeSVG
+                value={transferLink}
+                size={144}
+                className="rounded-2xl border border-border bg-white p-3 box-content"
+                fgColor="#000000"
+                bgColor="#ffffff"
+              />
+              <div className="flex items-center gap-4 text-muted-foreground">
+                <a
+                  href={`https://twitter.com/intent/tweet?text=Transfer%20files%20effortlessly%20with%20Celeris%20at%20${transferLink}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on X"
+                  className="hover:text-primary"
+                >
+                  <BsTwitterX size={16} />
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${transferLink}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on Facebook"
+                  className="hover:text-primary"
+                >
+                  <Facebook size={16} />
+                </a>
+                <a
+                  href={`https://wa.me/?text=Transfer%20files%20effortlessly%20with%20Celeris%20at%20${transferLink}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Share on WhatsApp"
+                  className="hover:text-primary"
+                >
+                  <FaWhatsapp size={18} />
+                </a>
+              </div>
+            </div>
+
+            {/* Link, ID, status */}
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="rounded-2xl border border-border bg-secondary/40 p-3">
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Link</p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    type="text"
+                    className="min-w-0 flex-1 truncate bg-transparent text-sm text-foreground outline-none"
+                    value={transferLink}
+                    readOnly
+                  />
+                  <AmicroButton
+                    size="sm"
+                    className="h-8 rounded-full px-3 text-white"
+                    onClick={() => copyToClipboard(transferLink)}
+                  >
+                    <MorphIcon icon={copyText === "Copied!" ? Check : Copy} hoverIcon={Check} className="size-3.5" />
+                    <span>{copyText === "Copied!" ? "Copied" : "Copy"}</span>
+                  </AmicroButton>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-secondary/40 p-3">
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Connection ID</p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate font-mono text-sm text-foreground">{connectionId}</span>
+                  <AmicroButton
+                    variant="outline"
+                    size="sm"
+                    className="h-8 rounded-full px-3"
+                    onClick={() => {
+                      navigator.clipboard.writeText(connectionId);
+                      toast({
+                        title: "Connection ID Copied",
+                        description: "Connection ID copied to clipboard.",
+                      });
+                    }}
+                  >
+                    <MorphIcon icon={Copy} hoverIcon={Check} className="size-3.5" />
+                    <span>Copy</span>
+                  </AmicroButton>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Badge
+                  variant="outline"
+                  className={`rounded-full text-xs font-medium px-2.5 py-1 ${
+                    uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE
+                      ? "bg-red-500/5 border-red-500/30 text-red-500"
                       : uiState === ConnectionUIState.CONNECTED || uiState === ConnectionUIState.COMPLETE
-                      ? "bg-green-500/10 border-green-500/50 text-green-500"
-                      : "bg-amber-500/10 border-amber-500/50 text-amber-500"
+                      ? "bg-green-500/5 border-green-500/30 text-green-500"
+                      : "bg-amber-500/5 border-amber-500/30 text-amber-500"
                   }`}
                 >
                   <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                    uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE 
-                      ? "bg-red-500" 
+                    uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE
+                      ? "bg-red-500"
                       : uiState === ConnectionUIState.CONNECTED || uiState === ConnectionUIState.COMPLETE
                       ? "bg-green-500"
                       : "bg-amber-500"
                   } animate-pulse`}/>
                   {uiState === ConnectionUIState.IDLE && "Idle"}
                   {uiState === ConnectionUIState.CREATING && "Creating..."}
-                  {uiState === ConnectionUIState.READY && "Waiting"}
+                  {uiState === ConnectionUIState.READY && "Waiting for peer"}
                   {uiState === ConnectionUIState.CONNECTING && "Connecting..."}
                   {uiState === ConnectionUIState.CONNECTED && "Connected"}
                   {uiState === ConnectionUIState.TRANSFERRING && "Sending"}
                   {uiState === ConnectionUIState.COMPLETE && "Complete"}
                   {uiState === ConnectionUIState.ERROR && "Error"}
                 </Badge>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <button
                   onClick={resetConnection}
-                  className="h-7 w-7 p-0 hover:bg-primary/20"
-                  title="Reset connection"
+                  className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                  title="Generate a new link"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                </Button>
+                  <RefreshCw className="h-3 w-3" />
+                  New link
+                </button>
               </div>
             </div>
-            <DialogDescription className="text-muted-foreground text-sm mt-2">
-              Copy, scan, or share this link to start transferring files.
-            </DialogDescription>
-          </DialogHeader>
-          
-          {/* Error Message */}
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/50 rounded-md p-3 mb-3 text-sm text-red-400 flex items-start">
-              <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-          
-          {/* Connection ID Display */}
-          <div className="bg-border/50 rounded-md p-3 mb-3">
-            <h3 className="font-medium text-xs text-muted-foreground mb-2">Connection ID</h3>
-            <div className=" flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input
-                type="text"
-                className="flex-1 p-2 bg-background/50 text-foreground rounded text-sm font-mono"
-                value={connectionId}
-                readOnly
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                className="font-medium hover:bg-primary/20 whitespace-nowrap w-full sm:w-auto flex items-center gap-2"
-                onClick={() => {
-                  navigator.clipboard.writeText(connectionId);
-                  toast({
-                    title: "Connection ID Copied",
-                    description: "Connection ID copied to clipboard.",
-                  });
-                }}
-              >
-                <Copy size={14} />
-                Copy ID
-              </Button>
-            </div>
           </div>
-          <div className="border-t border-border" />
-          <div className=" flex flex-col space-y-3 sm:space-y-4 mt-3 sm:mt-1">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <input
-                type="text"
-                className="flex-1 p-2 bg-border text-muted-foreground rounded text-sm"
-                value={transferLink}
-                readOnly
-              />
-              <Button
-                className="font-bold hover:bg-primary/80 whitespace-nowrap text-white w-full sm:w-auto flex items-center gap-2"
-                onClick={() => copyToClipboard(transferLink)}
-              >
-                {copyText === "Copied!" ? <CheckCircle size={16} /> : <Copy size={16} />}
-                {copyText}
-              </Button>
-            </div>
-            <div className="flex items-center justify-center">
-              <QRCodeSVG
-                value={transferLink}
-                size={150}
-                className="border-2 border-orange-400/20 rounded p-2 bg-white"
-                fgColor="#000000"
-                bgColor="#ffffff"
-              />
-            </div>
-            <div className="text-center">
-              <span className="text-sm font-bold text-primary">Share via</span>
-              <div className="flex flex-row items-center justify-center gap-5 text-muted-foreground mt-2">
-                <a
-                  href={`https://twitter.com/intent/tweet?text=Transfer%20files%20effortlessly%20with%20Celeris%20at%20${transferLink}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary"
-                >
-                  <BsTwitterX size={20} />
-                </a>
-                <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${transferLink}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary"
-                >
-                  <Facebook />
-                </a>
-                <a
-                  href={`https://wa.me/?text=Transfer%20files%20effortlessly%20with%20Celeris%20at%20${transferLink}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary"
-                >
-                  <FaWhatsapp size={25} />
-                </a>
-              </div>
-            </div>
-            
-            {/* Button to manually start transfer */}
-            <div className="border-t border-border pt-3 mt-2">
-              <Button
-                className="font-bold bg-primary hover:bg-primary/80 w-full py-6 text-white"
-                onClick={sendAllFiles}
-                disabled={
-                  uiState !== ConnectionUIState.CONNECTED && 
-                  uiState !== ConnectionUIState.TRANSFERRING &&
-                  uiState !== ConnectionUIState.COMPLETE
-                }
-              >
-                {uiState === ConnectionUIState.TRANSFERRING ? (
-                  <>
-                    <RefreshCw className="animate-spin h-4 w-4 mr-2" />
-                    Transferring...
-                  </>
-                ) : uiState === ConnectionUIState.COMPLETE ? (
-                  <>
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Transfer Complete
-                  </>
-                ) : (
-                  <>
-                    <Rocket className="h-4 w-4 mr-2" />
-                    Start Transfer
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
+
+          <AmicroButton
+            className="mt-6 font-semibold rounded-full bg-primary hover:bg-primary/90 w-full h-12 text-base text-white"
+            onClick={sendAllFiles}
+            disabled={
+              uiState !== ConnectionUIState.CONNECTED &&
+              uiState !== ConnectionUIState.TRANSFERRING &&
+              uiState !== ConnectionUIState.COMPLETE
+            }
+          >
+            {uiState === ConnectionUIState.TRANSFERRING ? (
+              <>
+                <RefreshCw className="animate-spin h-4 w-4 mr-2" />
+                Transferring...
+              </>
+            ) : uiState === ConnectionUIState.COMPLETE ? (
+              <>
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Transfer Complete
+              </>
+            ) : (
+              <>
+                <MorphIcon icon={Link2} hoverIcon={Send} />
+                Start Transfer
+              </>
+            )}
+          </AmicroButton>
         </DialogContent>
       </Dialog>
     </>

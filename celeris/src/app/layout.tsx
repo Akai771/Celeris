@@ -3,6 +3,7 @@ import "./index.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/CustomComponents/theme-provider";
 import Header from "@/components/CustomComponents/header";
+import { SmoothScroll } from "@/components/CustomComponents/smooth-scroll";
 
 export const metadata: Metadata = {
   title: "Celeris - Peer-to-peer File Transfer",
@@ -45,14 +46,16 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Celeris - File Transfer</title>
-        <meta name="description" content="Celeris - Peer-to-peer file transfer without server storage." />
+        <meta name="description" content="Celeris - Peer-to-peer file transfer, plus encrypted cloud uploads that delete themselves." />
         <link rel="icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" />
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Yellowtail&display=swap" rel="stylesheet" />
-        <script src="https://api.nextgendevs.co.in/tracker.min.js" data-key="ngd_3vkqaq2lgzl3jwz0" async defer></script>      </head>
+        <script src="https://api.nextgendevs.co.in/tracker.min.js" data-key="ngd_3vkqaq2lgzl3jwz0" async defer></script>
+      </head>
       <body suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+          <SmoothScroll />
           <Header />
           {children}
           <Toaster />

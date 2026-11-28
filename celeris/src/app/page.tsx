@@ -1,538 +1,256 @@
-// page.tsx (Splash Page)
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { cn } from "@/lib/utils";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import AnimatedBeam_Test from "../components/CustomComponents/fileTransferBeam";
-import { Rocket, Infinity, LockKeyhole, Globe, HandHeart, Github, Linkedin, Twitter, ChevronDown } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import "./index.css";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowLeftRight, ArrowRight, ChevronDown, Cloud, CloudUpload, Eye, Infinity as InfinityIcon, KeyRound, Link2, Send, Timer, UserRound, UserRoundX } from "lucide-react";
+import { useTheme } from "next-themes";
+import { AmicroButton, MorphIcon } from "@/components/ui/amicro/amicro";
 import Footer from "@/components/CustomComponents/footer";
+import { HeroDemo } from "@/components/home/hero-demo";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { FeatureTrack, ScrollStatement } from "@/components/home/scroll-bits";
+import { ClosingCta } from "@/components/home/closing-cta";
+import { cn } from "@/lib/utils";
+import "./index.css";
+import "./home.css";
 
-// Dynamically import heavy animation components to avoid SSR/compilation issues
-const Threads = dynamic(() => import("@/components/ui/react-bits/threads"), {
-  ssr: false,
-  loading: () => null
-});
+// Threads that bunch at two nodes and carry light when clicked: a network moving
+// data. WebGL, client only, paused offscreen.
+const WebThreads = dynamic(() => import("@/components/ui/react-bits/web-threads"), { ssr: false });
 
-const VelocityScroll = dynamic(() => import("@/components/ui/scroll-based-velocity").then(mod => ({ default: mod.VelocityScroll })), {
-  ssr: false,
-  loading: () => null
-});
+const EASE = [0.25, 0.8, 0.25, 1] as const;
 
-// Stable color reference for Threads component to prevent re-renders
-const THREADS_COLOR: [number, number, number] = [251/255, 146/255, 60/255];
+function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{children}</p>;
+}
 
-const features = [
-  {
-    Icon: Rocket,
-    name: "Fast Transfers",
-    description: "Send files in seconds with blazing-fast speeds.",
-    background: <img className="absolute bg-black -right-20 -top-20 opacity-60" />,
-    className: "lg:row-start-1 lg:row-end-4 lg:col-start-2 lg:col-end-3",
-  },
-  {
-    Icon: Infinity,
-    name: "No File Size Limits",
-    description: "Transfer files of any size effortlessly.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
-    className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
-  },
-  {
-    Icon: LockKeyhole,
-    name: "Privacy First",
-    description: "End-to-end encryption ensures total privacy.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
-    className: "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4",
-  },
-  {
-    Icon: Globe,
-    name: "Global Accessibility",
-    description: "Works anywhere, anytime, on any device.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
-    className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
-  },
-  {
-    Icon: HandHeart,
-    name: "Simple Interface",
-    description: "Easy-to-navigate interface for all users.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
-    className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
-  },
-  {
-    Icon: Globe,
-    name: "Cross-Platform",
-    description: "Seamlessly works across Windows, Mac, Linux, iOS and Android.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
-    className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
-  },
+const FEATURES = [
+  { Icon: ArrowLeftRight, name: "Two ways to send", text: "Live peer to peer when you're both online. An encrypted cloud link when you're not." },
+  { Icon: KeyRound, name: "Encrypted end to end", text: "DTLS between devices. AES-256 in your browser for the cloud, with the key kept in the link." },
+  { Icon: Timer, name: "Links that delete themselves", text: "Pick 15 minutes to 24 hours. When time's up, the files are gone from storage." },
+  { Icon: InfinityIcon, name: "Big files welcome", text: "No size limit peer to peer. Up to 2 GB and 100 files in one cloud link." },
+  { Icon: UserRoundX, name: "No account to receive", text: "Opening a key or a link needs nothing but a browser. Sign in only to upload to the cloud." },
+  { Icon: Eye, name: "Stay in control", text: "See how often each cloud link was opened and how long it has left, or delete it early." },
 ];
 
-const faqs = [
+const FAQS = [
   {
-    question: "How does Celeris ensure my files are secure?",
-    answer: "Celeris uses peer-to-peer (P2P) technology with end-to-end encryption. Your files are transferred directly from your device to the recipient's device without being stored on any servers, ensuring complete privacy and security."
+    q: "What's the difference between peer to peer and cloud?",
+    a: "Peer to peer sends files straight from your device to theirs while you're both online: nothing is stored, and there's no size limit. Cloud is for when they aren't online: your files are encrypted, uploaded, and shared as a link that works until the timer you chose runs out.",
   },
   {
-    question: "Is there a file size limit?",
-    answer: "No! Unlike traditional file-sharing services, Celeris has no file size limits. You can transfer files of any size, whether it's a few kilobytes or several gigabytes."
+    q: "Can Celeris see my files?",
+    a: "No. Peer-to-peer files never touch our servers; they travel directly between devices, encrypted with DTLS. Cloud files are encrypted in your browser with AES-256 before upload, file names included. The key lives in the part of the link after #, which browsers never send to a server, so we only ever store data we can't read.",
   },
   {
-    question: "Do I need to create an account?",
-    answer: "No account required! Celeris is designed for simplicity. Just visit the website, select your files, and start transferring immediately. No sign-ups, no passwords, no hassle."
+    q: "Are there size limits?",
+    a: "Peer to peer has none. A cloud upload can hold up to 2 GB across up to 100 files, and each account can store 2 GB at a time. Space frees up as your links expire or when you delete them.",
   },
   {
-    question: "How fast are the transfers?",
-    answer: "Transfer speeds depend on your internet connection and the recipient's connection. Since Celeris uses direct P2P transfers, you can achieve speeds that match your upload/download bandwidth without server bottlenecks."
+    q: "Do I need an account?",
+    a: "Only to upload to the cloud, so storage limits can be tied to you. Sending peer to peer, receiving with a key, and downloading from a cloud link all work without one.",
   },
   {
-    question: "Can I use Celeris on mobile devices?",
-    answer: "Yes! Celeris works seamlessly across all platforms including Windows, Mac, Linux, iOS, and Android. Simply access it through your web browser on any device."
+    q: "How long do keys and links last?",
+    a: "A peer-to-peer key works while the sender keeps the page open. A cloud link works for the time picked at upload (15 minutes, 30 minutes, 1 hour, 6 hours or 24 hours), then the files are deleted automatically.",
   },
   {
-    question: "What happens if the connection is interrupted?",
-    answer: "If the connection is interrupted during a transfer, the current file transfer will stop. You'll need to restart the transfer. We recommend maintaining a stable internet connection for best results."
+    q: "Can I delete a cloud upload before it expires?",
+    a: "Yes. Every live upload is listed on the Cloud page with its time left and how often it was opened; delete it there and the link stops working right away. Deleting your account removes all of your uploads too.",
   },
   {
-    question: "Are my files stored anywhere?",
-    answer: "Absolutely not. Celeris never stores your files on any server. Files are transferred directly between devices in real-time. Once the transfer is complete, no traces remain."
+    q: "What does the recipient need?",
+    a: "Just a browser, on any device. For peer to peer they enter your 10-character key or open your link while you're both online. For cloud they open the full link before it expires; the files are decrypted on their device as they download.",
   },
   {
-    question: "How long does the transfer link remain active?",
-    answer: "Transfer links remain active during the session. Once both sender and receiver are connected, the transfer can begin. After the transfer completes or if either party disconnects, a new link must be generated."
-  }
+    q: "What happens if the connection drops?",
+    a: "A peer-to-peer transfer stops and has to be started again, so a steady connection helps. Cloud uploads retry interrupted parts on their own, and you can cancel at any point.",
+  },
+  {
+    q: "What if a link is used to share something harmful?",
+    a: "Anyone with a cloud link can report it from the download page. Links reported by several people are taken down automatically, and every report is reviewed.",
+  },
 ];
 
 export default function HomePage() {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const heroRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const descRef = useRef<HTMLParagraphElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
-  const whatIsCelerisRef = useRef<HTMLElement>(null);
-  const featuresRef = useRef<HTMLElement>(null);
-  const velocityRef = useRef<HTMLDivElement>(null);
-  const faqRef = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState<number | null>(0);
+  const { resolvedTheme } = useTheme();
+  const light = resolvedTheme === "light";
 
-  useEffect(() => {
-    // Register GSAP plugin
-    gsap.registerPlugin(ScrollTrigger);
-
-    let timeoutId: NodeJS.Timeout;
-    const handleMouseMove = (e: MouseEvent) => {
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        setMousePos({
-          x: (window.innerWidth - e.pageX) / 50,
-          y: (window.innerHeight - e.pageY) / 50,
-        });
-      }, 10);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // GSAP Animations
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
-      
-      tl.from(heroRef.current, {
-        opacity: 0,
-        y: -20,
-        duration: 1,
-        ease: "expo.out"
-      })
-      .from(titleRef.current?.children || [], {
-        opacity: 0,
-        y: 100,
-        duration: 1.2,
-        stagger: 0.1,
-        ease: "expo.out"
-      }, "-=0.5")
-      .from(descRef.current, {
-        opacity: 0,
-        y: 20,
-        duration: 1,
-        ease: "expo.out"
-      }, "-=0.8")
-      .from(cardsRef.current?.children || [], {
-        opacity: 0,
-        y: 40,
-        duration: 1,
-        stagger: 0.15,
-        ease: "expo.out"
-      }, "-=0.6")
-      .from(footerRef.current?.children || [], {
-        opacity: 0,
-        duration: 1,
-        stagger: 0.1,
-        ease: "expo.out"
-      }, "-=0.4");
-
-      // ScrollTrigger animations for sections
-      if (velocityRef.current) {
-        gsap.set(velocityRef.current, { opacity: 0, y: 50 });
-        
-        gsap.to(velocityRef.current, {
-          scrollTrigger: {
-            trigger: velocityRef.current,
-            start: "top 80%",
-            end: "bottom 80%",
-            toggleActions: "play none none none"
-          },
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "expo.out"
-        });
-      }
-
-      if (whatIsCelerisRef.current) {
-        const aboutLabel = whatIsCelerisRef.current.querySelector('[data-about-label]');
-        const aboutTitle = whatIsCelerisRef.current.querySelector('[data-about-title]');
-        const aboutDesc = whatIsCelerisRef.current.querySelector('[data-about-desc]');
-        const aboutBeam = whatIsCelerisRef.current.querySelector('[data-about-beam]');
-        
-        // Set initial state
-        gsap.set(aboutLabel, { opacity: 0, y: 20 });
-        gsap.set(aboutTitle, { opacity: 0, y: 40 });
-        gsap.set(aboutDesc, { opacity: 0, y: 30 });
-        gsap.set(aboutBeam, { opacity: 0, scale: 0.95 });
-        
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: whatIsCelerisRef.current,
-            start: "top 80%",
-            end: "bottom 80%",
-            toggleActions: "play none none none"
-          }
-        });
-        
-        tl.to(aboutLabel, {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power3.out"
-        })
-        .to(aboutTitle, {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out"
-        }, "-=0.3")
-        .to(aboutDesc, {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out"
-        }, "-=0.5")
-        .to(aboutBeam, {
-          opacity: 1,
-          scale: 1,
-          duration: 1,
-          ease: "power3.out"
-        }, "-=0.4");
-      }
-
-      if (featuresRef.current) {
-        const featureCards = featuresRef.current.querySelectorAll('[data-feature-card]');
-        gsap.set(featureCards, { opacity: 0, y: 40 });
-        
-        gsap.to(featureCards, {
-          scrollTrigger: {
-            trigger: featuresRef.current,
-            start: "top 80%",
-            end: "bottom 80%",
-            toggleActions: "play none none none"
-          },
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: "power3.out"
-        });
-      }
-
-      if (faqRef.current) {
-        const faqLabel = faqRef.current.querySelector('[data-faq-label]');
-        const faqTitle = faqRef.current.querySelector('[data-faq-title]');
-        const faqDesc = faqRef.current.querySelector('[data-faq-desc]');
-        const faqItems = faqRef.current.querySelectorAll('[data-faq-item]');
-        
-        // Set initial state
-        gsap.set([faqLabel, faqTitle, faqDesc], { opacity: 0, y: 30 });
-        gsap.set(faqItems, { opacity: 0, y: 30 });
-        
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: faqRef.current,
-            start: "top 80%",
-            end: "bottom 80%",
-            toggleActions: "play none none none"
-          }
-        });
-        
-        tl.to(faqLabel, {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power3.out"
-        })
-        .to(faqTitle, {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out"
-        }, "-=0.3")
-        .to(faqDesc, {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out"
-        }, "-=0.5")
-        .to(faqItems, {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: "power3.out"
-        }, "-=0.4");
-      }
-    });
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      ctx.revert();
-    };
-  }, []);
+  // The hero hands over to the page as it scrolls away: copy lifts and fades,
+  // the demo flattens out of its tilt and comes forward.
+  const hero = useRef<HTMLElement>(null);
+  const { scrollYProgress: h } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const copyY = useTransform(h, [0, 0.5], [0, -90]);
+  const copyOpacity = useTransform(h, [0, 0.4], [1, 0]);
+  const copyBlur = useTransform(h, [0, 0.4], ["blur(0px)", "blur(6px)"]);
+  const tilt = useTransform(h, [0, 0.35], [16, 0]);
+  const demoScale = useTransform(h, [0, 0.35], [0.94, 1]);
+  const threadsOpacity = useTransform(h, [0, 0.6], [1, 0]);
 
   return (
-    <div className="relative w-full flex flex-col bg-background text-foreground overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex flex-col justify-between items-center w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-4 sm:pt-24 sm:pb-8 lg:pt-32 lg:pb-12">
-        {/* Threads Background */}
-        <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none opacity-30">
-          <Threads
-            color={THREADS_COLOR}
-            amplitude={5}
-            distance={1}
-            enableMouseInteraction
+    // overflow-x-clip, not hidden: hidden would make this a scroll container and break the sticky sections
+    <div className="relative flex w-full flex-col overflow-x-clip bg-background text-foreground">
+      {/* A fine grain over the whole page, so flat areas feel like material */}
+      <div aria-hidden className="page-grain pointer-events-none fixed inset-0 z-0" />
+
+      {/* Hero */}
+      <section ref={hero} className="relative">
+        <motion.div aria-hidden style={{ opacity: threadsOpacity }} className="absolute inset-x-0 top-0 h-[760px] [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]">
+          <WebThreads
+            colors={["#fb923c", "#fdba74", "#ea580c"]}
+            coreColor={light ? "#7c2d12" : "#fff7ed"}
+            lightMode={light}
+            threadCount={9}
+            nodes={2}
+            spread={0.22}
+            frequency={4}
+            speed={0.18}
+            glow={0.015}
+            brightness={light ? 0.6 : 0.4}
+            opacity={light ? 0.55 : 0.65}
+            depth={0.5}
+            position={0.6}
+            fade={0.25}
+            mouseStrength={0.7}
           />
-        </div>
+        </motion.div>
+        {/* A soft pool of page colour behind the copy keeps the headline readable over the threads */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 h-[480px] bg-[radial-gradient(42%_50%_at_50%_45%,hsl(var(--background)/0.85),transparent_75%)]" />
 
-        {/* Content Container - Centered */}
-        <div className="flex-1 flex flex-col justify-center items-center w-full max-w-2xl lg:max-w-5xl xl:max-w-6xl relative z-10">
-          {/* Hero Text */}
-          <div className="text-center mb-6 sm:mb-10 lg:mb-12">
-            <h2 ref={titleRef} className="text-2xl sm:text-4xl md:text-6xl lg:text-6xl xl:text-7xl font-bold tracking-tighter leading-[1.1] mb-3 sm:mb-4 lg:mb-6">
-              <div className="overflow-hidden">
-                <span className="block">Seamless Transfer.</span>
-              </div>
-              <div className="overflow-hidden">
-                <span className="block text-primary">Uncompromised Speed.</span>
-              </div>
-            </h2>
-            <p ref={descRef} className="text-muted-foreground text-xs sm:text-md lg:text-lg font-light tracking-wide px-4 lg:px-0">
-              Secure peer-to-peer sharing architecture for the modern web.
-            </p>
-          </div>
-
-          {/* Interactive Cards */}
-          <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 w-full lg:max-w-4xl">
-            {/* Send Card */}
-            <Link href="/share/transfer">
-              <button className="group relative flex flex-col justify-between items-start h-36 sm:h-44 lg:h-52 w-full p-5 sm:p-7 lg:p-9 rounded-xl sm:rounded-2xl bg-card border border-border hover:bg-accent hover:border-border/80 hover:scale-[1.01] transition-all ease-in-out duration-500">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-secondary border border-border flex items-center justify-center group-hover:border-primary/50 group-hover:text-primary transition-colors duration-300">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-                </div>
-                <div className="text-left">
-                  <span className="block text-xl sm:text-2xl lg:text-2xl font-medium text-foreground mb-0.5 sm:mb-1 lg:mb-2">Send</span>
-                  <span className="text-xs sm:text-sm lg:text-sm text-muted-foreground group-hover:text-foreground/70 transition-colors">Drag & drop or browse</span>
-                </div>
-              </button>
-            </Link>
-
-            {/* Receive Card */}
-            <Link href="/share/receive">
-              <button className="group relative flex flex-col justify-between items-start h-36 sm:h-44 lg:h-52 w-full p-5 sm:p-7 lg:p-9 rounded-xl sm:rounded-2xl bg-card border border-border hover:bg-accent hover:border-border/80 hover:scale-[1.01] transition-all ease-in-out duration-500">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-full bg-secondary border border-border flex items-center justify-center group-hover:border-primary/50 group-hover:text-primary transition-colors duration-300">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
-                </div>
-                <div className="text-left">
-                  <span className="block text-xl sm:text-2xl lg:text-2xl font-medium text-foreground mb-0.5 sm:mb-1 lg:mb-2">Receive</span>
-                  <span className="text-xs sm:text-sm lg:text-sm text-muted-foreground group-hover:text-foreground/70 transition-colors">Enter 10-digit key</span>
-                </div>
-              </button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Footer Stats - Sticky to Bottom */}
-        <footer ref={footerRef} className="relative z-10 w-full py-4 sm:py-6 lg:py-8 border-t border-border flex justify-center gap-6 sm:gap-12 md:gap-24 lg:gap-32 mt-6 sm:mt-8 lg:mt-12">
-          <div className="text-center">
-            <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1 text-[10px] sm:text-xs lg:text-sm">Encryption</div>
-            <div className="font-mono text-foreground text-xs sm:text-sm lg:text-base">DTLS</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1 text-[10px] sm:text-xs lg:text-sm">Mode</div>
-            <div className="font-mono text-foreground text-xs sm:text-sm lg:text-base">P2P</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1 text-[10px] sm:text-xs lg:text-sm">Limit</div>
-            <div className="font-mono text-foreground text-xs sm:text-sm lg:text-base">NONE</div>
-          </div>
-        </footer>
-      </section>
-
-      {/* Velocity Scroll Section */}
-      <div className="relative">       
-        <div ref={velocityRef} className="w-full overflow-hidden relative z-10">
-          <VelocityScroll
-          text="Feel the flow—scroll through the unmatched velocity of file transfers. Each swipe mirrors Celeris' seamless efficiency."
-          default_velocity={2}
-          className="text-center font-bold tracking-[-0.02em] text-foreground/80 drop-shadow-sm md:text-3xl md:leading-[2rem]"
-        />
-      </div>
-      </div>
-
-      {/* About Section */}
-      <section ref={whatIsCelerisRef} className="relative z-10 w-full pt-16 sm:pt-32 px-4 sm:px-6">
-        <div className="flex flex-col items-center justify-center max-w-4xl mx-auto text-center">
-          <p data-about-label className="text-xs uppercase tracking-[0.3em] text-muted-foreground/60 mb-3 sm:mb-4 font-medium">
-            About
-          </p>
-          <h2 data-about-title className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-6 sm:mb-8">
-            What is <span className="text-primary">Celeris</span>?
-          </h2>
-          <p data-about-desc className="text-sm sm:text-md md:text-lg text-muted-foreground leading-relaxed mb-8 sm:mb-12 max-w-3xl text-justify">
-            Celeris is a cutting-edge P2P file transfer application designed to simplify and secure the way you share files. Unlike traditional methods that rely on cloud storage, Celeris enables direct device-to-device transfers, ensuring your data is never stored on any server. With fast speeds, robust encryption, and a user-friendly interface, Celeris is the ideal solution for personal and professional file sharing needs.
-          </p>
-          <div data-about-beam className="flex flex-row justify-center">
-            <AnimatedBeam_Test />
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section ref={featuresRef} className="container mx-auto px-4 sm:px-6 py-16 sm:py-32 z-10 relative">
-        <div className="flex flex-col items-center mb-8 sm:mb-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground/60 mb-3 sm:mb-4 font-medium">
-            Features
-          </p>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold text-center mb-2">
-            Engineered for <span className="text-primary">Velocity</span>
-          </h2>
-          <p className="text-sm sm:text-md md:text-lg max-w-3xl text-center text-muted-foreground font-light leading-relaxed px-2">
-            Experience the next generation of peer-to-peer file sharing. 
-            Limitless, serverless, and uncompromisingly secure.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border/40 rounded-2xl overflow-hidden border border-border/40">
-          {features.map((feature, index) => {
-            const IconComponent = feature.Icon;
-            return (
-              <div
-                key={index}
-                data-feature-card
-                className="group relative p-8 md:p-10 bg-background hover:bg-muted/30 transition-all duration-500"
-                style={{ transitionDelay: `${index * 100}ms` }}
-              >
-                <div className="flex flex-col h-full">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 flex items-center justify-center text-foreground/70 mb-4 sm:mb-6 group-hover:text-primary transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
-                    <IconComponent size={20} strokeWidth={1.5} />
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium mb-2 sm:mb-3 tracking-tight group-hover:translate-x-1 transition-transform duration-300">
-                    {feature.name}
-                  </h3>
-                  <p className="text-muted-foreground/70 text-sm leading-relaxed font-light group-hover:text-muted-foreground transition-colors duration-300">
-                    {feature.description}
-                  </p>
-                </div>
-                <div className="absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-primary/0 group-hover:via-primary/40 to-transparent transition-all duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:to-transparent transition-all duration-500 pointer-events-none" />
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section ref={faqRef} className="container mx-auto px-4 sm:px-6 py-16 sm:py-32 z-10 relative">
-        <div className="flex flex-col items-center mb-12 sm:mb-16">
-          <p data-faq-label className="text-xs uppercase tracking-[0.3em] text-muted-foreground/60 mb-3 sm:mb-4 font-medium">
-            FAQ
-          </p>
-          <h2 data-faq-title className="text-2xl sm:text-4xl md:text-5xl text-center font-bold tracking-tight mb-3 sm:mb-4">
-            Frequently Asked <span className="text-primary">Questions</span>
-          </h2>
-          <p data-faq-desc className="text-sm sm:text-md md:text-lg text-muted-foreground leading-relaxed max-w-2xl text-center px-2">
-            Everything you need to know about Celeris and how it works.
-          </p>
-        </div>
-
-        <div className="max-w-3xl mx-auto space-y-4">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              data-faq-item
-              className="group border border-border rounded-xl overflow-hidden bg-card hover:border-primary/40 transition-all duration-300"
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-32 sm:px-6 sm:pt-40">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
+            style={{ y: copyY, opacity: copyOpacity, filter: copyBlur }}
+            className="flex flex-col items-center text-center"
+          >
+            <Link
+              href="/cloud"
+              className="group mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 py-1 pl-1 pr-3 text-xs text-muted-foreground backdrop-blur transition-colors hover:border-primary/40 hover:text-foreground"
             >
-              <button
-                onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                className="w-full flex items-center justify-between p-4 sm:p-6 text-left transition-all duration-300"
-              >
-                <h3 className="text-sm sm:text-base md:text-lg font-medium pr-6 sm:pr-8 group-hover:text-primary transition-colors duration-300">
-                  {faq.question}
-                </h3>
-                <ChevronDown
-                  className={cn(
-                    "w-5 h-5 text-muted-foreground flex-shrink-0 transition-all duration-300 group-hover:text-primary",
-                    openFaqIndex === index && "rotate-180 text-primary"
-                  )}
-                />
-              </button>
-              <div
-                className={cn(
-                  "overflow-hidden transition-all duration-500 ease-in-out",
-                  openFaqIndex === index ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                )}
-              >
-                <div className="px-6 pb-6 pt-0">
-                  <div className="border-t border-border/40 pt-4">
-                    <p className="text-muted-foreground leading-relaxed">
-                      {faq.answer}
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 font-medium text-primary">New</span>
+              Encrypted cloud links that expire
+              <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Send files directly.
+              <br />
+              <span className="text-muted-foreground">Or let them </span>
+              <span className="text-primary">disappear.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
+              Peer-to-peer transfers with no size limit. Encrypted cloud links that delete themselves on a timer.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex flex-col items-center gap-2">
+                <AmicroButton asChild size="lg" className="h-12 rounded-full px-7 text-base font-semibold">
+                  <Link href="/share/transfer">
+                    <MorphIcon icon={Link2} hoverIcon={Send} /> Start a transfer
+                  </Link>
+                </AmicroButton>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <UserRoundX className="size-3.5" /> No account needed
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <AmicroButton asChild size="lg" variant="outline" className="h-12 rounded-full bg-background/60 px-7 text-base backdrop-blur">
+                  <Link href="/cloud">
+                    <MorphIcon icon={Cloud} hoverIcon={CloudUpload} /> Upload to cloud
+                  </Link>
+                </AmicroButton>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <UserRound className="size-3.5" /> Free account
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          <div className="mt-14 w-full max-w-[960px] [perspective:1400px] sm:mt-16">
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.25, ease: EASE }}
+              style={{ rotateX: tilt, scale: demoScale, transformOrigin: "50% 0%" }}
+            >
+              <HeroDemo />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* How a file travels: pinned, driven by scroll */}
+      <HowItWorks />
+
+      {/* One sentence, lit word by word */}
+      <section className="mx-auto w-full max-w-5xl px-4 py-32 sm:px-6 sm:py-44">
+        <ScrollStatement
+          text="Files shouldn't outlive their purpose. Send them straight to the person who needs them, or leave a link that cleans up after itself."
+          accent={["purpose", "straight", "itself"]}
+        />
+      </section>
+
+      {/* Why Celeris: cards slide sideways as you scroll */}
+      <FeatureTrack eyebrow="Why Celeris" title="Fast, private, and out of your way." features={FEATURES} />
+
+      {/* FAQ */}
+      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+        <div>
+          <Eyebrow>FAQ</Eyebrow>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Questions, answered.</h2>
+          <p className="mt-4 text-muted-foreground">
+            Something else?{" "}
+            <a
+              href="https://github.com/akai771/celeris/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+            >
+              Ask on GitHub
+            </a>
+            .
+          </p>
+        </div>
+        <div>
+          <div className="divide-y divide-border border-y border-border">
+            {FAQS.map(({ q, a }, i) => {
+              const isOpen = open === i;
+              return (
+                <div key={q}>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-6 py-5 text-left font-medium transition-colors hover:text-primary"
+                  >
+                    {q}
+                    <ChevronDown className={cn("size-4 flex-none text-muted-foreground transition-transform duration-300", isOpen && "rotate-180")} />
+                  </button>
+                  <div
+                    className={cn(
+                      "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                    )}
+                  >
+                    <p className="overflow-hidden pr-10 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                      <span className="block pb-5">{a}</span>
                     </p>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 text-center">
-          <p className="text-muted-foreground mb-4">
-            Still have questions?
-          </p>
-          <a
-            href="https://github.com/akai771/celeris/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/80 transition-all duration-300 hover:scale-105"
-          >
-            Ask on GitHub
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </a>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/*Footer */}
+      {/* Closing call to action */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 sm:pb-32">
+        <ClosingCta />
+      </section>
+
       <Footer />
     </div>
   );

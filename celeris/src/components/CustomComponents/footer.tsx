@@ -1,151 +1,106 @@
-import { Github, Heart, Linkedin, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useThemeToggle } from "@/components/CustomComponents/skiper26";
 import Link from "next/link";
+import { Mail } from "lucide-react";
+import { FaGithub as Github, FaLinkedin as Linkedin } from "react-icons/fa";
+
+const COLUMNS = [
+  {
+    title: "Share",
+    links: [
+      { name: "Send files", href: "/share/transfer" },
+      { name: "Receive files", href: "/share/receive" },
+      { name: "Cloud upload", href: "/cloud" },
+      { name: "Your account", href: "/account" },
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      { name: "GitHub", href: "https://github.com/akai771/celeris", external: true },
+      { name: "Report an issue", href: "https://github.com/akai771/celeris/issues", external: true },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { name: "Privacy", href: "/legal/privacy" },
+      { name: "Terms", href: "/legal/terms" },
+    ],
+  },
+];
+
+const SOCIAL = [
+  { label: "GitHub", href: "https://github.com/akai771", Icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/rishabh-shetty18/", Icon: Linkedin },
+  { label: "Email", href: "mailto:rishabh.shetty123@gmail.com", Icon: Mail },
+];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
-  const footerLinks = {
-    product: [
-      { name: "Transfer Files", path: "/share/transfer" },
-      { name: "Receive Files", path: "/share/receive" },
-    ],
-    resources: [
-      { name: "GitHub Repository", href: "https://github.com/akai771/celeris" },
-      { name: "Report Issue", href: "https://github.com/akai771/celeris/issues" },
-    ],
-    legal: [
-      { name: "Privacy Policy", path: "/legal/privacy" },
-      { name: "Terms & Conditions", path: "/legal/terms" },
-    ],
-  };
-
-  const { isDark } = useThemeToggle({
-      variant: "circle",
-      start: "top-right",
-    });
-
   return (
-    <footer className="bg-background">
-      <div className="container bg-muted-foreground/10 md:rounded-xl md:mb-12 mx-auto px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-          {/* Brand Section */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-               <img 
-                 src={isDark ? "/logo_Dark.svg" : "/logo_Light.svg"}
-                 alt="Celeris Logo" 
-                 className="w-8 h-8 object-contain"
-               />
-                <span className="text-xl font-bold text-primary">
-                    Celeris
-                </span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Fast, secure, and private peer-to-peer file sharing. No servers, no storage, just direct transfers.
-            </p>
+    <footer className="relative overflow-hidden border-t border-border">
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+        <div className="max-w-xs">
+          <Link href="/" className="flex items-center gap-2" aria-label="Celeris home">
+            {/* Both logos are rendered; CSS shows the one for the current theme */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo_Light.svg" alt="" className="size-7 object-contain dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo_Dark.svg" alt="" className="hidden size-7 object-contain dark:block" />
+            <span className="text-lg font-semibold tracking-tight">Celeris</span>
+          </Link>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Direct peer-to-peer transfers, and encrypted cloud links that delete themselves.
+          </p>
+          <div className="mt-6 flex gap-2">
+            {SOCIAL.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                <Icon className="size-4" />
+              </a>
+            ))}
           </div>
+        </div>
 
-          {/* Product Links */}
-          <div>
-            <h3 className="font-semibold mb-3 text-foreground">Product</h3>
-            <ul className="space-y-2">
-              {footerLinks.product.map((link) => (
-                <li key={link.name}>
+        {COLUMNS.map(({ title, links }) => (
+          <nav key={title} aria-label={title}>
+            <p className="text-sm font-medium">{title}</p>
+            <ul className="mt-4 space-y-3">
+              {links.map((l) => (
+                <li key={l.name}>
                   <Link
-                    href={link.path}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    href={l.href}
+                    {...("external" in l ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {link.name}
+                    {l.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
+        ))}
+      </div>
 
-          {/* Resources Links */}
-          <div>
-            <h3 className="font-semibold mb-3 text-foreground">Resources</h3>
-            <ul className="space-y-2">
-              {footerLinks.resources.map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>© {new Date().getFullYear()} Celeris</p>
+        <p>
+          Built by{" "}
+          <a href="https://github.com/akai771" target="_blank" rel="noopener noreferrer" className="text-foreground transition-colors hover:text-primary">
+            Akai771
+          </a>
+        </p>
+      </div>
 
-          {/* Legal Links */}
-          <div>
-            <h3 className="font-semibold mb-3 text-foreground">Legal</h3>
-            <ul className="space-y-2">
-              {footerLinks.legal.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.path}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Social Links */}
-          <div>
-            <h3 className="font-semibold mb-3 text-foreground">Connect</h3>
-            <div className="flex space-x-3">
-              <a
-                href="https://github.com/akai771"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group w-9 h-9 rounded-md bg-muted hover:bg-muted-foreground/20 flex items-center justify-center transition-colors"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4 text-foreground transition-all ease-in-out duration-300 group-hover:text-primary" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/rishabh-shetty18/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group w-9 h-9 rounded-md bg-muted hover:bg-muted-foreground/20 flex items-center justify-center transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4 text-foreground transition-all ease-in-out duration-300 group-hover:text-primary" />
-              </a>
-              <a
-                href="mailto:rishabh.shetty123@gmail.com"
-                className="group w-9 h-9 rounded-md bg-muted hover:bg-muted-foreground/20 flex items-center justify-center transition-colors"
-                aria-label="Email"
-              >
-                <Mail className="w-4 h-4 text-foreground transition-all ease-in-out duration-300 group-hover:text-primary" />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="mt-8 pt-4 border-t border-border">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              © {currentYear} Celeris. All rights reserved.
-            </p>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <span>Made with</span>
-              <Heart className="w-4 h-4 text-primary fill-primary animate-pulse" />
-              <span>by <Button variant="link" size="sm" className="p-0 cursor-pointer" onClick={() => window.open("https://github.com/akai771", "_blank")}>Akai771</Button></span>
-            </div>
-          </div>
-        </div>
+      {/* The wordmark, set huge and sunk into the page's foot */}
+      <div aria-hidden className="pointer-events-none mt-6 select-none overflow-hidden">
+        <p className="footer-mark -mb-[0.24em] text-center text-[22vw] font-semibold leading-none tracking-tighter lg:text-[17rem]">
+          Celeris
+        </p>
       </div>
     </footer>
   );

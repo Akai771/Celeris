@@ -544,33 +544,43 @@ function ReceiveContent() {
 
   return (
     <>
-      <div className="min-h-screen lg:h-screen flex flex-col pt-20 pb-4 sm:pt-24 sm:pb-6 lg:pt-32 lg:pb-8 px-3 sm:px-4 md:px-0">
-        <div className="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full">
-          <BlurFade delay={0} className="items-center flex flex-col mb-4">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-bold text-center tracking-tighter leading-tight">
-              Receive Files with <span className="text-primary">Ease</span>
+      <div className="relative min-h-screen px-4 pt-24 pb-10 sm:px-6 sm:pt-28">
+        {/* Same soft warm light as the homepage hero */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_50%_at_50%_0%,hsl(var(--primary)/0.12),transparent_70%)]"
+        />
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center">
+          <BlurFade delay={0} className="flex flex-col items-center">
+            <h1 className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight">
+              <span className="text-muted-foreground">Receive files </span>
+              <span className="text-primary">directly.</span>
             </h1>
-          </BlurFade>
-          <BlurFade delay={0.5} className="items-center flex flex-col">
-            <span className="text-xs sm:text-sm lg:text-sm text-muted-foreground text-center px-2 leading-relaxed">
-              Enter a connection ID or paste a link to start receiving files.
-            </span>
+            <p className="mt-2 text-sm text-muted-foreground text-center">
+              Enter a connection ID or paste the sender&apos;s link.
+            </p>
           </BlurFade>
 
-          <div className="w-full flex flex-col items-center justify-center flex-1">
+          <div className="mt-6 w-full">
             {/* Connection status indicator */}
-            <div className="flex w-full items-center justify-between gap-2 mb-3 sm:mb-4">
-              {(uiState === ConnectionUIState.CONNECTED ||
-                uiState === ConnectionUIState.RECEIVING ||
-                uiState === ConnectionUIState.COMPLETE) &&
-                connectionId && (
-                  <span className="font-bold text-muted-foreground text-xs sm:text-sm">
-                    Connection ID:{" "}
-                    <span className="text-primary">{connectionId}</span>
-                  </span>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                {(uiState === ConnectionUIState.CONNECTED ||
+                  uiState === ConnectionUIState.RECEIVING ||
+                  uiState === ConnectionUIState.COMPLETE) &&
+                connectionId ? (
+                  <>
+                    ID <span className="font-mono normal-case tracking-normal text-primary">{connectionId}</span>
+                  </>
+                ) : receivedFiles.length ? (
+                  `${receivedFiles.length} file${receivedFiles.length !== 1 ? "s" : ""}`
+                ) : (
+                  "Incoming files"
                 )}
+              </span>
               <Badge
-                className={`rounded-xl text-xs sm:text-sm backdrop-blur-sm transition-all duration-300 ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500/10 border-red-500/50" : "bg-green-500/10 border-green-500/50"} ${!(uiState === ConnectionUIState.CONNECTED || uiState === ConnectionUIState.RECEIVING || uiState === ConnectionUIState.COMPLETE) || !connectionId ? "ml-auto" : ""}`}
+                variant="outline"
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all duration-300 ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500/5 border-red-500/30" : "bg-green-500/5 border-green-500/30"}`}
               >
                 <div
                   className={`w-2 h-2 rounded-full mr-2 ${uiState === ConnectionUIState.ERROR || uiState === ConnectionUIState.IDLE ? "bg-red-500" : "bg-green-500"} animate-pulse`}
@@ -578,9 +588,9 @@ function ReceiveContent() {
                 {renderConnectionStatus()}
               </Badge>
             </div>
-            <div className="relative flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 rounded-xl sm:rounded-2xl w-full h-[50vh] sm:h-[55vh] lg:flex-1 lg:max-h-70 bg-card border border-border hover:border-border/80 transition-all duration-500 overflow-hidden">
+            <div className="relative flex flex-col items-center justify-center px-4 sm:px-6 rounded-3xl w-full h-[340px] bg-card/40 border border-dashed border-border transition-all duration-500 overflow-hidden">
               {receivedFiles.length > 0 ? (
-                <ScrollArea className="w-full h-[40dvh] sm:h-[50dvh] lg:h-full lg:max-h-[calc(100vh-30rem)]">
+                <ScrollArea className="w-full h-full">
                   {" "}
                   {/* Active transfer progress bar */}
                   {uiState === ConnectionUIState.RECEIVING &&
@@ -627,8 +637,8 @@ function ReceiveContent() {
                     </TableHeader>
                     <TableBody>
                       {receivedFiles.map((file: File, index: number) => (
-                        <TableRow key={index} className="hover:bg-[#303030]">
-                          <TableCell className="font-medium text-primary">
+                        <TableRow key={index} className="border-border hover:bg-secondary/50">
+                          <TableCell className="font-medium text-foreground">
                             <div className="flex flex-col">
                               <span className="truncate max-w-[100px] sm:max-w-[150px] md:max-w-none text-xs sm:text-sm">
                                 {file.name}
@@ -645,7 +655,7 @@ function ReceiveContent() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="flex items-center gap-1 text-muted-foreground transition-all ease-in-out duration-300 hover:bg-transparent hover:text-primary hover:scale-105 h-8 sm:h-9 px-2 sm:px-3"
+                              className="flex items-center gap-1 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary h-8 px-3"
                               onClick={() => saveFile(file)}
                             >
                               <Download className="h-3 w-3 sm:h-4 sm:w-4" />
@@ -664,7 +674,7 @@ function ReceiveContent() {
                   {uiState === ConnectionUIState.IDLE ? (
                     <div className="flex flex-col items-center justify-center gap-2 px-3 sm:px-4">
                       <FileIcon className="w-8 h-8 text-muted-foreground mx-auto" />
-                      <p className="text-sm sm:text-base lg:text-lg font-light text-muted-foreground leading-relaxed">
+                      <p className="text-sm sm:text-base font-light text-muted-foreground leading-relaxed">
                         No files received yet
                       </p>
                       <span className="text-muted-foreground/60 text-xs sm:text-sm">
@@ -712,8 +722,8 @@ function ReceiveContent() {
                   ) : uiState === ConnectionUIState.JOINING ||
                     uiState === ConnectionUIState.WAITING ? (
                     <div className="text-center px-3 sm:px-4">
-                      <RefreshCw className="w-12 h-12 sm:w-14 md:w-16 lg:w-20 text-primary mx-auto mb-4 sm:mb-5 lg:mb-6 animate-spin" />
-                      <p className="text-base sm:text-lg lg:text-xl text-primary mb-3 sm:mb-4 font-semibold">
+                      <RefreshCw className="w-8 h-8 text-primary mx-auto mb-3 animate-spin" />
+                      <p className="text-base text-foreground mb-1 font-medium">
                         {uiState === ConnectionUIState.JOINING
                           ? "Joining connection..."
                           : "Waiting for sender..."}
@@ -724,16 +734,16 @@ function ReceiveContent() {
                     </div>
                   ) : uiState === ConnectionUIState.ERROR ? (
                     <div className="text-center px-3 sm:px-4">
-                      <AlertTriangle className="w-12 h-12 sm:w-14 md:w-16 lg:w-20 text-red-500 mx-auto mb-4 sm:mb-5 lg:mb-6" />
-                      <p className="text-base sm:text-lg lg:text-xl text-red-400 mb-2 sm:mb-3 font-semibold">
+                      <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+                      <p className="text-base text-red-400 mb-1 font-medium">
                         Connection Error
                       </p>
-                      <p className="text-muted-foreground text-sm sm:text-base mb-6 sm:mb-8 lg:mb-10 leading-relaxed">
+                      <p className="text-muted-foreground text-sm mb-5 leading-relaxed">
                         {error ||
                           "Failed to establish connection. Please try again."}
                       </p>
                       <Button
-                        className="font-bold bg-primary hover:bg-primary/80 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+                        className="font-semibold rounded-full bg-primary hover:bg-primary/90 w-full sm:w-auto h-11 px-6"
                         onClick={startNewSession}
                       >
                         <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
@@ -742,11 +752,11 @@ function ReceiveContent() {
                     </div>
                   ) : (
                     <div className="text-center px-3 sm:px-4">
-                      <Upload className="w-12 h-12 sm:w-14 md:w-16 lg:w-20 text-primary mx-auto mb-4 sm:mb-5 lg:mb-6" />
-                      <p className="text-base sm:text-lg lg:text-xl text-foreground mb-3 sm:mb-4 font-semibold">
+                      <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
+                      <p className="text-base text-foreground mb-1 font-medium">
                         Ready to receive files
                       </p>
-                      <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+                      <p className="text-muted-foreground text-sm leading-relaxed">
                         Waiting for sender to transfer files...
                       </p>
                     </div>
@@ -761,14 +771,11 @@ function ReceiveContent() {
                 colorTo="#fcbb7e"
               />
             </div>
-          </div>
-        </div>
 
-        {/* Footer - Sticky to bottom */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mt-4 w-full max-w-4xl mx-auto">
+        <div className="mt-4 flex flex-col-reverse sm:flex-row items-center justify-end gap-2 sm:gap-3">
           {receivedFiles.length > 0 && (
             <Button
-              className="font-bold bg-primary hover:bg-primary/80 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto flex items-center justify-center h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+              className="font-semibold rounded-full bg-primary hover:bg-primary/90 w-full sm:w-auto flex items-center justify-center h-12 px-7 text-base"
               onClick={saveAllFiles}
             >
               <Download className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
@@ -780,8 +787,8 @@ function ReceiveContent() {
             uiState === ConnectionUIState.RECEIVING ||
             uiState === ConnectionUIState.COMPLETE) && (
             <Button
-              variant="destructive"
-              className="font-bold border-border hover:bg-destructive/50 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+              variant="outline"
+              className="rounded-full bg-background/60 border-border text-red-500 hover:bg-red-500/10 hover:text-red-500 w-full sm:w-auto h-12 px-7 text-base"
               onClick={startNewSession}
             >
               Disconnect
@@ -791,7 +798,7 @@ function ReceiveContent() {
           {(uiState === ConnectionUIState.IDLE ||
             uiState === ConnectionUIState.ERROR) && (
             <Button
-              className="font-bold bg-primary hover:bg-primary/80 transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto h-11 sm:h-12 lg:h-14 px-6 sm:px-8 text-sm sm:text-base"
+              className="font-semibold rounded-full bg-primary hover:bg-primary/90 w-full sm:w-auto h-12 px-7 text-base"
               onClick={() => setConnectDialogOpen(true)}
             >
               <LinkIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
@@ -799,25 +806,27 @@ function ReceiveContent() {
             </Button>
           )}
         </div>
+          </div>
+        </div>
       </div>
 
       {/* Connection dialog */}
       <Dialog open={isConnectDialogOpen} onOpenChange={setConnectDialogOpen}>
-        <DialogContent className="sm:max-w-xl w-[95vw] bg-background text-foreground border-none p-3 sm:p-6">
-          <DialogHeader>
-            <DialogTitle className="text-foreground">
-              <span className="text-lg font-bold">Enter Connection ID</span>
+        <DialogContent className="sm:max-w-md w-[95vw] bg-background text-foreground border border-border rounded-3xl p-5 sm:p-7 gap-0">
+          <DialogHeader className="space-y-1 pr-8 text-left">
+            <DialogTitle className="text-xl font-semibold tracking-tight">
+              Join a <span className="text-primary">transfer</span>
             </DialogTitle>
-            <DialogDescription className="text-muted-foreground text-sm mt-2">
-              Enter the connection ID or paste the link provided by the sender.
+            <DialogDescription className="text-sm text-muted-foreground">
+              Paste the sender&apos;s link or ID, or scan their QR code.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 my-2">
+          <div className="mt-5 space-y-4">
             <div className="flex items-center gap-2">
               <Input
                 placeholder="Connection ID or full link"
-                className="bg-muted/20 border-muted text-foreground focus-visible:ring-primary flex-1"
+                className="h-11 rounded-full bg-secondary/40 border-border px-4 text-foreground focus-visible:ring-primary flex-1"
                 value={connectionIdInput}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   const value = e.target.value;
@@ -837,7 +846,7 @@ function ReceiveContent() {
               <Button
                 variant="outline"
                 size="icon"
-                className={`h-10 w-10 shrink-0 transition-all duration-300 ${
+                className={`h-11 w-11 shrink-0 rounded-full transition-all duration-300 ${
                   isScanning
                     ? "bg-primary text-white hover:bg-primary/80 border-primary"
                     : "hover:bg-primary/20 hover:border-primary"
@@ -895,16 +904,16 @@ function ReceiveContent() {
             </div>
           </div>
 
-          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-3">
+          <DialogFooter className="mt-6 flex-col-reverse sm:flex-row gap-2 sm:gap-3">
             <Button
               variant="ghost"
               onClick={() => setConnectDialogOpen(false)}
-              className="w-full sm:w-auto h-10 sm:h-11 transition-all ease-in-out duration-300"
+              className="rounded-full w-full sm:w-auto h-11"
             >
               Cancel
             </Button>
             <Button
-              className="font-bold bg-primary hover:bg-primary/80 text-white transition-all ease-in-out duration-300 hover:scale-[1.02] w-full sm:w-auto h-10 sm:h-11"
+              className="font-semibold rounded-full bg-primary hover:bg-primary/90 text-white w-full sm:w-auto h-11 px-7"
               onClick={() => handleConnect()}
               disabled={!connectionIdInput.trim()}
             >

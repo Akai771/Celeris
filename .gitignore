@@ -47,3 +47,9 @@ signaling-server/DEPLOYMENT-APP-PLATFORM.md
 celeris/package-lock.json
 blackbook.txt
 celeris/package-lock.json
+/.agents
+/.claude
+.mcp.json
+skills-lock.json
+celeris/supabase/migrations/20261128130000_cloud_shares.sql
+celeris/supabase/migrations/20261128160000_abuse_controls.sql
