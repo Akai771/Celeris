@@ -13,9 +13,9 @@ export type AuthState = { error?: string; message?: string } | undefined;
 const MIN_PASSWORD = 8;
 const NOT_CONFIGURED: AuthState = { error: "Accounts are not available yet. Please try again later." };
 
+// Links in auth emails use the configured site URL, never a request header a caller can set.
 async function origin() {
-  const h = await headers();
-  return h.get("origin") ?? process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
+  return process.env.NEXT_PUBLIC_BASE_URL ?? (await headers()).get("origin") ?? "http://localhost:3000";
 }
 
 async function ip() {

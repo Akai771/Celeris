@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalDoc, type LegalSection } from "@/components/legal/legal-doc";
 
-export const metadata: Metadata = { title: "Terms & Conditions - Celeris" };
+export const metadata: Metadata = { title: "Terms & Conditions - Celeris", alternates: { canonical: "/legal/terms" } };
 
 const SECTIONS: LegalSection[] = [
     {

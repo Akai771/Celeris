@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import BlurFade from "@/components/ui/blur-fade";
+import { AnimatedHeading } from "@/components/home/hero-heading";
 import {
   Table,
   TableBody,
@@ -552,10 +553,7 @@ function ReceiveContent() {
         />
         <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center">
           <BlurFade delay={0} className="flex flex-col items-center">
-            <h1 className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight">
-              <span className="text-muted-foreground">Receive files </span>
-              <span className="text-primary">directly.</span>
-            </h1>
+            <AnimatedHeading className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight" lines={[[["Receive files", "text-muted-foreground"]]]} accent="directly." />
             <p className="mt-2 text-sm text-muted-foreground text-center">
               Enter a connection ID or paste the sender&apos;s link.
             </p>

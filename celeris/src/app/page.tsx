@@ -9,6 +9,7 @@ import { useTheme } from "next-themes";
 import { AmicroButton, MorphIcon } from "@/components/ui/amicro/amicro";
 import Footer from "@/components/CustomComponents/footer";
 import { HeroDemo } from "@/components/home/hero-demo";
+import { AnimatedHeading } from "@/components/home/hero-heading";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { FeatureTrack, ScrollStatement } from "@/components/home/scroll-bits";
 import { ClosingCta } from "@/components/home/closing-cta";
@@ -19,6 +20,11 @@ import "./home.css";
 // Threads that bunch at two nodes and carry light when clicked: a network moving
 // data. WebGL, client only, paused offscreen.
 const WebThreads = dynamic(() => import("@/components/ui/react-bits/web-threads"), { ssr: false });
+const Beams = dynamic(() => import("@/components/ui/react-bits/beams"), { ssr: false });
+// Hero background experiment: set to "threads" to roll back.
+const HERO_BG: "threads" | "beams" = "beams";
+// Animated hero heading experiment: set to false to roll back.
+const ANIMATED_HEADING = true;
 
 const EASE = [0.25, 0.8, 0.25, 1] as const;
 
@@ -98,7 +104,20 @@ export default function HomePage() {
 
       {/* Hero */}
       <section ref={hero} className="relative">
-        <motion.div aria-hidden style={{ opacity: threadsOpacity }} className="absolute inset-x-0 top-0 h-[760px] [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]">
+        <motion.div aria-hidden style={{ opacity: threadsOpacity }} className="absolute inset-x-0 top-0 h-190 mask-[linear-gradient(to_bottom,#000_60%,transparent)]">
+          {HERO_BG === "beams" ? (
+            <Beams
+              color={light ? "#ea580c" : "#fb923c"}
+              lightMode={light}
+              beamWidth={120}
+              rotation={30}
+              speed={0.6}
+              brightness={light ? 1.1 : 1.4}
+              opacity={light ? 0.55 : 0.7}
+              fade={0.25}
+              mouseStrength={0.7}
+            />
+          ) : (
           <WebThreads
             colors={["#fb923c", "#fdba74", "#ea580c"]}
             coreColor={light ? "#7c2d12" : "#fff7ed"}
@@ -116,11 +135,12 @@ export default function HomePage() {
             fade={0.25}
             mouseStrength={0.7}
           />
+          )}
         </motion.div>
         {/* A soft pool of page colour behind the copy keeps the headline readable over the threads */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 h-[480px] bg-[radial-gradient(42%_50%_at_50%_45%,hsl(var(--background)/0.85),transparent_75%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 h-120 bg-[radial-gradient(42%_50%_at_50%_45%,hsl(var(--background)/0.85),transparent_75%)]" />
 
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-32 sm:px-6 sm:pt-40">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-4 pt-32 sm:px-6 sm:pt-40">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -136,12 +156,20 @@ export default function HomePage() {
               Encrypted cloud links that expire
               <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
             </Link>
+            {ANIMATED_HEADING ? (
+              <AnimatedHeading
+                className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+                lines={[[["Send files directly."]], [["Or let them", "text-muted-foreground"]]]}
+                accent="disappear."
+              />
+            ) : (
             <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Send files directly.
               <br />
               <span className="text-muted-foreground">Or let them </span>
               <span className="text-primary">disappear.</span>
             </h1>
+            )}
             <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
               Peer-to-peer transfers with no size limit. Encrypted cloud links that delete themselves on a timer.
             </p>
@@ -169,7 +197,7 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          <div className="mt-14 w-full max-w-[960px] [perspective:1400px] sm:mt-16">
+          <div className="mt-14 w-full max-w-240 perspective-[1400px] sm:mt-16">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
@@ -197,7 +225,7 @@ export default function HomePage() {
       <FeatureTrack eyebrow="Why Celeris" title="Fast, private, and out of your way." features={FEATURES} />
 
       {/* FAQ */}
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <section className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
           <Eyebrow>FAQ</Eyebrow>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Questions, answered.</h2>
@@ -247,7 +275,7 @@ export default function HomePage() {
       </section>
 
       {/* Closing call to action */}
-      <section className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 sm:pb-32">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 sm:pb-32">
         <ClosingCta />
       </section>
 

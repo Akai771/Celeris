@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ForgotForm } from "./forgot-form";
 
-export const metadata: Metadata = { title: "Reset password - Celeris" };
+export const metadata: Metadata = { title: "Reset password - Celeris", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   return (

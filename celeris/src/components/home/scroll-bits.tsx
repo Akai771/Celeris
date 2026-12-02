@@ -65,7 +65,7 @@ export function FeatureTrack({ eyebrow, title, features }: { eyebrow: string; ti
           {features.map(({ Icon, name, text }, i) => (
             <article
               key={name}
-              className="group relative flex h-[min(26rem,62vh)] w-[78vw] max-w-sm flex-none flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card/50 p-7 transition-colors hover:border-primary/40 sm:w-[22rem]"
+              className="group relative flex h-[min(26rem,62vh)] w-[78vw] max-w-sm flex-none flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card/50 p-7 transition-colors hover:border-primary/40 sm:w-88"
             >
               <span className="font-mono text-sm text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
               <Icon className="absolute right-6 top-6 size-24 text-primary/10 transition-all duration-500 group-hover:rotate-6 group-hover:text-primary/25" strokeWidth={1} />

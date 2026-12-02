@@ -9,10 +9,11 @@ require('dotenv').config();
 
 // Environment configuration
 const PORT = process.env.PORT || 8080;
-const NODE_ENV = process.env.NODE_ENV || 'development';
+// Defaults to production so a missing env var never opens the server to every origin.
+const NODE_ENV = process.env.NODE_ENV || 'production';
 const DEBUG = process.env.DEBUG === 'true' || NODE_ENV === 'development';
 const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS 
-  ? process.env.ALLOWED_ORIGINS.split(',') 
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim().replace(/\/$/, '')).filter(Boolean)
   : ['http://localhost:3000', 'http://localhost:8080'];
 
 // SSL/TLS Configuration for production (DigitalOcean)
@@ -59,6 +60,7 @@ if (NODE_ENV === 'production' && !USE_NGINX_PROXY && SSL_CERT_PATH && SSL_KEY_PA
 const wss = new WebSocket.Server({ 
   server,
   perMessageDeflate: false, // Better compatibility with proxies
+  maxPayload: 64 * 1024, // SDP offers and ICE candidates are a few KB; default 100 MiB invites memory abuse
   verifyClient: (info, callback) => {
     // CORS verification
     const origin = info.origin || info.req.headers.origin;
@@ -70,7 +72,8 @@ const wss = new WebSocket.Server({
     }
     
     // In production, check against allowed origins
-    if (origin && ALLOWED_ORIGINS.some(allowed => origin.startsWith(allowed))) {
+    // Exact match: a prefix check would let https://celerisapp.com.evil.tld through.
+    if (origin && ALLOWED_ORIGINS.includes(origin)) {
       callback(true);
     } else {
       console.warn(`Rejected connection from unauthorized origin: ${origin}`);
@@ -94,7 +97,8 @@ console.log('Debug mode:', DEBUG ? 'ENABLED' : 'DISABLED');
 
 wss.on('connection', (ws, req) => {
     // Get client IP for better logging
-    const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress;
+    // Behind a proxy the rightmost X-Forwarded-For entry is the one the proxy added; earlier ones are client-supplied.
+    const ip = (USE_NGINX_PROXY && req.headers['x-forwarded-for']?.split(',').pop()?.trim()) || req.socket.remoteAddress;
     
     // Rate limiting
     const currentConnections = connectionLimits.get(ip) || 0;
@@ -194,7 +198,7 @@ wss.on('connection', (ws, req) => {
             
             sendToClient(ws, {
                 type: 'error',
-                message: 'Invalid message format: ' + err.message
+                message: 'Invalid message format'
             });
         }
     });
@@ -259,10 +263,22 @@ function generateId(length = 10) {
     let result = '';
     
     for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
+        result += chars.charAt(require('crypto').randomInt(chars.length));
     }
     
     return result;
+}
+
+// A room holds one sender and one receiver. Returns the role already taken, if any.
+function roleTaken(connectionId, role, ws) {
+    const clients = connections.get(connectionId) || [];
+    return clients.some(c => c !== ws && c.readyState === WebSocket.OPEN &&
+        clientConnections.get(c.clientId) === connectionId && clientRoles.get(c.clientId) === role);
+}
+
+// Only room members may relay signaling messages into it.
+function isMember(ws, connectionId) {
+    return clientConnections.get(ws.clientId) === connectionId;
 }
 
 // Get client info for logging
@@ -280,17 +296,9 @@ function handleOffer(ws, data) {
         return;
     }
     
-    // Ensure this client is tracked for this connection
-    if (!clientConnections.has(ws.clientId)) {
-        clientConnections.set(ws.clientId, data.connectionId);
-        
-        if (!connections.has(data.connectionId)) {
-            connections.set(data.connectionId, []);
-        }
-        const clients = connections.get(data.connectionId);
-        if (!clients.includes(ws)) {
-            clients.push(ws);
-        }
+    if (!isMember(ws, data.connectionId)) {
+        sendToClient(ws, { type: 'error', message: 'Not part of this connection' });
+        return;
     }
     
     const clientCount = connections.get(data.connectionId)?.length || 0;
@@ -314,6 +322,11 @@ function handleAnswer(ws, data) {
         return;
     }
     
+    if (!isMember(ws, data.connectionId)) {
+        sendToClient(ws, { type: 'error', message: 'Not part of this connection' });
+        return;
+    }
+
     console.log(`Received answer for connection ${data.connectionId}`);
     
     // Send answer to the client that initiated the offer
@@ -334,6 +347,8 @@ function handleCandidate(ws, data) {
         return;
     }
     
+    if (!isMember(ws, data.connectionId)) return;
+
     // Forward candidate to the other peer
     broadcastToConnectionId(data.connectionId, {
         type: 'candidate',
@@ -345,6 +360,10 @@ function handleCandidate(ws, data) {
 // Handle register messages (creating a new connection)
 function handleRegister(ws, data) {
     const connectionId = data.connectionId || generateId();
+    if (roleTaken(connectionId, 'sender', ws)) {
+        sendToClient(ws, { type: 'error', message: 'Connection ID already in use' });
+        return;
+    }
     
     // Initialize or get existing clients array for this connection
     if (!connections.has(connectionId)) {
@@ -381,6 +400,11 @@ function handleJoin(ws, data) {
         return;
     }
     
+    if (roleTaken(data.connectionId, 'receiver', ws)) {
+        sendToClient(ws, { type: 'error', message: 'This transfer already has a receiver' });
+        return;
+    }
+
     console.log(`Client ${ws.clientId} joining connection ${data.connectionId}`);
     
     // Initialize connections array if it doesn't exist
@@ -458,8 +482,7 @@ server.on('request', (req, res) => {
         res.end(JSON.stringify({ 
             status: 'ok', 
             uptime: process.uptime(),
-            connections: wss.clients.size,
-            environment: NODE_ENV
+            connections: wss.clients.size
         }));
     } else if (req.url === '/') {
         res.writeHead(200, { 'Content-Type': 'text/plain' });

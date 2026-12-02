@@ -5,9 +5,14 @@
 User-agent: *
 Allow: /
 
-# Disallow dynamic transfer/receive pages (they contain session-specific IDs)
+# Session-specific URLs and private/app-only areas
 Disallow: /share/receive?*
 Disallow: /share/transfer?*
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account
+Disallow: /cloud
+Disallow: /download/
 
 # Sitemap location
 Sitemap: https://celerisapp.com/sitemap.xml

@@ -53,3 +53,4 @@ celeris/package-lock.json
 skills-lock.json
 celeris/supabase/migrations/20261128130000_cloud_shares.sql
 celeris/supabase/migrations/20261128160000_abuse_controls.sql
+SECURITY_AUDIT_PLAYBOOK.md

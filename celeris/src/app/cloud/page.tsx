@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { CloudClient } from "./cloud-client";
 
-export const metadata: Metadata = { title: "Cloud - Celeris" };
+export const metadata: Metadata = { title: "Cloud - Celeris", robots: { index: false, follow: false } };
 
 export default async function CloudPage() {
   // proxy.ts already redirects signed-out users; this is the authoritative check.

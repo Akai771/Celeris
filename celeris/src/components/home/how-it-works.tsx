@@ -40,7 +40,7 @@ export function HowItWorks() {
   return (
     <section ref={ref} className="relative h-[520vh]" aria-label="How it works">
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 pt-16 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:pt-0">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-4 pt-16 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:pt-0">
           {/* Steps */}
           <div className="order-2 lg:order-1">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">How it works</p>
@@ -66,8 +66,8 @@ export function HowItWorks() {
 
             {/* Desktop: the whole list, the current step lit, a rail filling beside it */}
             <ol className="relative mt-8 hidden space-y-1 pl-6 lg:block">
-              <span aria-hidden className="absolute bottom-2 left-[5px] top-2 w-px bg-border" />
-              <motion.span aria-hidden className="absolute left-[5px] top-2 w-px origin-top bg-primary" style={{ scaleY: rail, bottom: 8 }} />
+              <span aria-hidden className="absolute bottom-2 left-1.25 top-2 w-px bg-border" />
+              <motion.span aria-hidden className="absolute left-1.25 top-2 w-px origin-top bg-primary" style={{ scaleY: rail, bottom: 8 }} />
               {STEPS.map((s, i) => {
                 const on = i === step;
                 const done = i < step;
@@ -76,7 +76,7 @@ export function HowItWorks() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute -left-6 top-[14px] size-[11px] rounded-full border-2 transition-colors duration-300",
+                        "absolute -left-6 top-3.5 size-2.75 rounded-full border-2 transition-colors duration-300",
                         on ? "border-primary bg-primary" : done ? "border-primary bg-background" : "border-border bg-background",
                       )}
                     />
@@ -92,7 +92,7 @@ export function HowItWorks() {
             </ol>
 
             {/* Mobile: just the current step */}
-            <div className="mt-5 min-h-[7.5rem] lg:hidden">
+            <div className="mt-5 min-h-30 lg:hidden">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
                   <p className="text-xs tabular-nums text-muted-foreground">

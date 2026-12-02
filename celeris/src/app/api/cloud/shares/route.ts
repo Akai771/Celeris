@@ -1,7 +1,7 @@
 import { CreateMultipartUploadCommand, UploadPartCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NextResponse, type NextRequest } from "next/server";
-import { ALLOWED_DURATIONS, MAX_FILES, MAX_META_LENGTH, MAX_UPLOAD_BYTES, chunkCount } from "@/lib/cloud/constants";
+import { ALLOWED_DURATIONS, MAX_FILES, MAX_META_LENGTH, MAX_UPLOAD_BYTES, chunkCount, partLength } from "@/lib/cloud/constants";
 import { deleteShareObjects, getUser, jsonError } from "@/lib/cloud/server";
 import { r2, R2_BUCKET } from "@/lib/r2";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -72,12 +72,20 @@ export async function POST(req: NextRequest) {
         const { error: updErr } = await admin.from("share_files").update({ upload_id: UploadId }).eq("id", row.file_id);
         if (updErr) throw updErr;
 
-        const parts = chunkCount(parsed.files[row.file_position].size);
+        const size = parsed.files[row.file_position].size;
+        const parts = chunkCount(size);
         const partUrls = await Promise.all(
           Array.from({ length: parts }, (_, i) =>
             getSignedUrl(
               r2,
-              new UploadPartCommand({ Bucket: R2_BUCKET, Key: row.object_key, UploadId, PartNumber: i + 1 }),
+              // Signing the exact encrypted part length stops a client parking more data than it reserved.
+              new UploadPartCommand({
+                Bucket: R2_BUCKET,
+                Key: row.object_key,
+                UploadId,
+                PartNumber: i + 1,
+                ContentLength: partLength(size, i),
+              }),
               { expiresIn: UPLOAD_URL_TTL },
             ),
           ),

@@ -21,6 +21,7 @@ import { FaWhatsapp, FaFacebook as Facebook } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
 import { AmicroButton, MorphIcon, ShakeIcon } from "@/components/ui/amicro/amicro";
 import BlurFade from "@/components/ui/blur-fade";
+import { AnimatedHeading } from "@/components/home/hero-heading";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { toast } from "@/hooks/use-toast";
 import { QRCodeSVG } from "qrcode.react";
@@ -59,7 +60,8 @@ function generateConnectionId(length = 10) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';
   for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    // shortcut: modulo bias (256 % 62) is negligible for a 10-char room ID, use rejection sampling if IDs ever guard more.
+    result += chars.charAt(crypto.getRandomValues(new Uint8Array(1))[0] % chars.length);
   }
   return result;
 }
@@ -404,10 +406,7 @@ function TransferContent() {
         />
         <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center">
           <BlurFade delay={0} className="flex flex-col items-center">
-            <h1 className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight">
-              <span className="text-muted-foreground">Send files </span>
-              <span className="text-primary">directly.</span>
-            </h1>
+            <AnimatedHeading className="text-3xl sm:text-4xl font-semibold text-center tracking-tight leading-tight" lines={[[["Send files", "text-muted-foreground"]]]} accent="directly." />
             <p className="mt-2 text-sm text-muted-foreground text-center">
               Device to device, never through a server.{" "}
               <Link href="/cloud" className="underline-offset-4 hover:text-primary hover:underline">

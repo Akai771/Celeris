@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ResetForm } from "./reset-form";
 
-export const metadata: Metadata = { title: "Set new password - Celeris" };
+export const metadata: Metadata = { title: "Set new password - Celeris", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function ResetPasswordPage() {

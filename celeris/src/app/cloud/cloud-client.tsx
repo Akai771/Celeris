@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDropzone } from "react-dropzone";
 import { motion } from "framer-motion";
+import { AnimatedHeading } from "@/components/home/hero-heading";
 import { QRCodeSVG } from "qrcode.react";
 import { AlertTriangle, Check, Clock, CloudUpload, Copy, Download, KeyRound, Loader2, Lock, Trash, Trash2, Upload } from "lucide-react";
 import BlurFade from "@/components/ui/blur-fade";
@@ -161,10 +162,7 @@ export function CloudClient({ email, shares }: { email: string; shares: Share[] 
         />
         <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center">
           <BlurFade delay={0} className="flex flex-col items-center">
-            <h1 className="text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              <span className="text-muted-foreground">Share files </span>
-              <span className="text-primary">for a while.</span>
-            </h1>
+            <AnimatedHeading className="text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl" lines={[[["Share files", "text-muted-foreground"]]]} accent="for a while." />
             <p className="mt-2 text-center text-sm text-muted-foreground">
               Encrypted in your browser, deleted on a timer.{" "}
               <Link href="/share/transfer" className="underline-offset-4 hover:text-primary hover:underline">

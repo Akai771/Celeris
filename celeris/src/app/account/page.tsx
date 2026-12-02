@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ChangePasswordForm, DeleteAccountForm } from "./account-forms";
 
-export const metadata: Metadata = { title: "Account - Celeris" };
+export const metadata: Metadata = { title: "Account - Celeris", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const date = (iso?: string | null) =>

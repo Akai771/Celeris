@@ -20,6 +20,8 @@ export const GCM_TAG_BYTES = 16;
 
 export const chunkCount = (size: number) => Math.ceil(size / CHUNK_SIZE);
 export const encryptedSize = (size: number) => size + chunkCount(size) * GCM_TAG_BYTES;
+// Encrypted byte length of part `i` (0-based); the last part holds the remainder.
+export const partLength = (size: number, i: number) => Math.min(CHUNK_SIZE, size - i * CHUNK_SIZE) + GCM_TAG_BYTES;
 
 export const REPORT_REASONS = [
   { value: "malware", label: "Malware or virus" },
